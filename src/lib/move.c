@@ -13,9 +13,6 @@ void clearMoveList(MoveList* mlist) {
     }
     mlist->len = 0;
 } 
-inline void pushMove(MoveList* mlist, u16 move) {
-    mlist->moves[mlist->len++] = move;
-}
 void printMove(u16 move) {
     printf("%s %s to %s\n",
     moveNames[getMoveType(move)], squareNames[getFromInd(move)], 

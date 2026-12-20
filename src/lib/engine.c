@@ -9,7 +9,7 @@ i32 valueMove(Board* board, u16 move) {
     i32 pvals[] = {100, 320, 330, 500, 900, 0};
     if(getMoveType(move) == ENPASS) return 900;
     if(isCapture(move)) {
-        Piece ptype, ctype;
+        Piece ptype = NOPIECE, ctype = NOPIECE;
         u64 from = 1ul << getFromInd(move);
         u64 to = 1ul << getToInd(move);
         for(int i=0;i<6;i++) {
