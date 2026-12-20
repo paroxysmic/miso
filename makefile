@@ -4,9 +4,9 @@ WARNINGS := -Wall -Wextra -pedantic
 LDLIBS   := -lm
 ADDRSAN      := -fsanitize=address -fno-omit-frame-pointer
 
-MAINFLAGS := -O3
+MAINFLAGS := -O2
 TESTFLAGS := -O0 -g $(ADDRSAN)
-PERFFLAGS := -O3 -g 
+PERFFLAGS := -O2 -g 
 
 LIBFILES := $(wildcard src/lib/*.c)
 

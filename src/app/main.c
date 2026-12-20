@@ -4,11 +4,7 @@
 #include "board.h"
 #include "perft.h"
 #include "uci.h"
-bool isCommand(const char* query, const char* cmd) {
-    size_t n = strlen(cmd);
-    return !strncmp(query, cmd, n) && 
-        (query[n] == '\0' || query[n] == ' ' || query[n] == '\n');
-}
+
 int main(void) {
     char line[1024];
     initRays();

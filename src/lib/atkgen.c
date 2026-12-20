@@ -195,9 +195,7 @@ void initInfo(KingInfo* info) {
     }
 }
 void fillInfo(const Board* board, KingInfo* info) {
-    for(int i=0;i<64;i++) {
-        info->pinMasks[i] = ~0ul;
-    }
+    memset(info->pinMasks, 0xff, 8 * 64);
     u64 kpos = board->bb[board->col ? BKING : WKING];
     u64 kind = getLSBInd(kpos);
     info->checkers = getCheckers(board, board->col);

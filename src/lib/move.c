@@ -13,7 +13,7 @@ void clearMoveList(MoveList* mlist) {
     }
     mlist->len = 0;
 } 
-void pushMove(MoveList* mlist, u16 move) {
+inline void pushMove(MoveList* mlist, u16 move) {
     mlist->moves[mlist->len++] = move;
 }
 void printMove(u16 move) {

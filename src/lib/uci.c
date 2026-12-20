@@ -1,7 +1,15 @@
 #include "uci.h"
+bool isCommand(const char* query, const char* cmd) {
+    size_t n = strlen(cmd);
+    return !strncmp(query, cmd, n) && 
+        (query[n] == '\0' || query[n] == ' ' || query[n] == '\n');
+}
 void processPosStr(Board* board, const char* line) {
     const char* p = line + 9;
-    if(!strncmp(p, "startpos", 8)) setToFEN(board, standardStart);
+    if(!strncmp(p, "startpos", 8)) {
+        setToFEN(board, standardStart);
+        p += 9;
+    }
     if(!strncmp(p, "fen",      3)) setToFEN(board, p + 4);
     if(!strncmp(p, "moves",    5)) processMoveStr(board, p + 6);
 }
@@ -118,12 +126,11 @@ void uciSearch(Board* board, GoInfo info) {
     u16 maxDepth = info.depth ? info.depthVal : 64;
     if(info.wtime | info.btime) {
         //times are all given in ms
-        u64 rem = (board->col ? info.btime : info.wtime) * 1000000l;
-        u64 inc = (board->col ? info.binc  : info.winc ) * 1000000l;
-        budget = info.movestogo ? rem / (1 + info.movestogoVal) : rem / 30;
-        budget += 3 * inc / 4;
-        if(budget > rem / 2)
-            budget = rem / 2;
+        u64 rem = info.btime ? (board->col ? info.btimeVal : info.wtimeVal) * 1000000l : 0;
+        u64 inc = info.binc ? (board->col ? info.bincVal  : info.wincVal ) * 1000000l : 0;
+        budget = info.movestogo ? rem / (1 + info.movestogoVal) : rem / 20;
+        budget += inc / 2;
+        if(budget > rem / 2) budget = rem / 2;
         //take off 30ms for network delay
         budget = budget > 30000000 ? budget - 30000000 : 1000;
     }
@@ -137,11 +144,7 @@ void uciSearch(Board* board, GoInfo info) {
         fflush(stdout);
         return;
     }
-    u16 bestMove = ml.moves[0]; 
-    for(u16 i=1;i<=maxDepth;i++) {
-        i32 score = 0;
-        u16 move = 0;
-    }
+    u16 bestMove = getBestMove(board, maxDepth, budget);
     printf("bestmove ");
     printMoveTerse(bestMove);
     printf("\n");

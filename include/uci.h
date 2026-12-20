@@ -3,6 +3,7 @@
 #include "engine.h"
 #include <string.h>
 #include <time.h>
+bool isCommand(const char* query, const char* cmd);
 void processPosStr(Board* board, const char* posstr);
 void processMoveStr(Board* board, const char* movstr);
 typedef struct GoInfo {
