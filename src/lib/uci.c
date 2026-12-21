@@ -6,12 +6,10 @@ bool isCommand(const char* query, const char* cmd) {
 }
 void processPosStr(Board* board, const char* line) {
     const char* p = line + 9;
-    if(!strncmp(p, "startpos", 8)) {
-        setToFEN(board, standardStart);
-        p += 9;
-    }
+    if(!strncmp(p, "startpos", 8)) setToFEN(board, standardStart);
     if(!strncmp(p, "fen",      3)) setToFEN(board, p + 4);
-    if(!strncmp(p, "moves",    5)) processMoveStr(board, p + 6);
+    const char* mvs = strstr(p, " moves ");
+    if(mvs) processMoveStr(board, mvs + 7);
 }
 void processMoveStr(Board* board, const char* movstr) {
     const char* token = movstr;
