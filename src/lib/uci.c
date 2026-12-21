@@ -134,7 +134,7 @@ void uciSearch(Board* board, GoInfo info) {
         //take off 30ms for network delay
         budget = budget > 30000000 ? budget - 30000000 : 1000;
     }
-    if(info.movetime) budget = info.movetimeVal;
+    if(info.movetime) budget = info.movetimeVal * 1000000l;
     deadline = start + budget;
     MoveList ml;
     ml.len = 0;

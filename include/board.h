@@ -33,7 +33,8 @@ void setToFEN(Board* board, const char* FEN);
 void printFEN(Board* board);
 
 void setSquare(Board* board, u8 ind, Piece ptype);
-bool hasSufficientMaterial(Board* board);
+bool isMaterialDraw(Board* board);
+bool isTied(Board* board, i32 rootPly);
 
 u64 getZobrist(Board* board);
 void printBoardDiff(Board* a, Board* b);

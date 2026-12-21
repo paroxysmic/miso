@@ -71,6 +71,73 @@ void setSquare(Board* board, u8 ind, Piece ptype) {
     }
     updOcc(board);
 }
+
+bool isObviousMaterialDraw(Board* board) {
+    bool wLoneKing = getBitCount(board->whites) == 1;
+    bool bLoneKing = getBitCount(board->blacks) == 1;
+    u64 bnCount = getBitCount(board->bb[BKNIGHT]); 
+    u64 bbCount = getBitCount(board->bb[BBISHOP]); 
+    u64 wnCount = getBitCount(board->bb[WKNIGHT]); 
+    u64 wbCount = getBitCount(board->bb[WBISHOP]); 
+    u64 wMinors = wnCount + wbCount;
+    u64 bMinors = bnCount + bbCount;
+    if(wLoneKing && bLoneKing) return true;
+    if(wLoneKing && bMinors == 1) return true;
+    if(bLoneKing && wMinors == 1) return true;
+    if(bbCount == 1 && wbCount == 1) 
+        return (getLSBInd(board->bb[BBISHOP]) & 1) == (getLSBInd(board->bb[WBISHOP]) & 1);
+    return false;
+}
+
+bool isHeuristicMaterialDraw(Board* board) {
+    bool wLoneKing = getBitCount(board->whites) == 1;
+    bool bLoneKing = getBitCount(board->blacks) == 1;
+    u64 bnCount = getBitCount(board->bb[BKNIGHT]); 
+    u64 bbCount = getBitCount(board->bb[BBISHOP]); 
+    u64 wnCount = getBitCount(board->bb[WKNIGHT]); 
+    u64 wbCount = getBitCount(board->bb[WBISHOP]); 
+    u64 bWeaks = bnCount + bbCount;
+    u64 wWeaks = wnCount + wbCount;
+    if(getBitCount(board->bb[BROOK] | board->bb[BQUEEN] | board->bb[WROOK] | board->bb[WQUEEN]))
+        return false;
+    if((wLoneKing && bnCount == 2) || (bLoneKing && wnCount == 2)) return true;
+    if(bWeaks == 1 && wWeaks == 1) return true;
+    if((bWeaks == 1 && wnCount == 2) || (wWeaks == 1 && bnCount == 2)) return true;
+    if((bbCount == 1 && wbCount == 2) || (bbCount == 2 && wbCount == 1)) return true;
+    bool bBishopPair = (board->bb[BBISHOP] & ODDS) && (board->bb[BBISHOP] & EVENS);
+    bool wBishopPair = (board->bb[WBISHOP] & ODDS) && (board->bb[WBISHOP] & EVENS);
+    if((bWeaks == 1 && wWeaks == 2) || (bWeaks == 2 && wWeaks == 1)) {
+        return !(bBishopPair ^ wBishopPair);
+    }
+    return false;
+}
+bool isTied(Board* board, i32 rootPly) {
+    //material draw
+    u64 strongs = board->bb[WPAWN] | board->bb[WROOK] | board->bb[WQUEEN] |
+                  board->bb[BPAWN] | board->bb[BROOK] | board->bb[BQUEEN];
+    if(!strongs && (isObviousMaterialDraw(board) || isHeuristicMaterialDraw(board))) 
+        return true;
+    //50 move draw
+    u8 hmc = board->states[board->ply].hmc;
+    if(hmc >= 100) return true;
+    //threefold repetition
+    i32 ply = board->ply;
+    i32 lim = ply - hmc;
+    if(lim < 0) lim = 0;
+    u32 reps = 0;    
+    u64 currHash = board->hashes[ply];
+    for(i32 i=ply - 2;i>=lim;i-=2) {
+        if(board->hashes[i] == currHash) {
+            //pointless to keep searching down a line we COULD'VE gotten earlier
+            if(i >= rootPly) return true;
+            if(++reps == 2) return true;
+        }
+    }
+    return false;
+}
+
+
+
 void setToFEN(Board* board, const char* line) {
     /*
     a FEN has six fields, each separated by a space.
@@ -112,7 +179,7 @@ void setToFEN(Board* board, const char* line) {
         which resets on pawn move or capture.
     -fullmove count.
         -this is the monotonic move count.
-        -it's indexed by 1.
+        -it's indexed by 1. or 0 depending on the moon's phase.
     */
     for(int i=0;i<12;i++) {
         board->bb[i] = 0ul;
@@ -212,7 +279,7 @@ void printFEN(Board* board) {
                 if(rt) printf("%d", rt);
                 rt = 0;
                 for(int k=0;k<12;k++) {
-                    if(board->bb[k] & sq) printf("%c", "pnbrqkPNBRQK"[k]);
+                    if(board->bb[k] & sq) printf("%c", "PNBRQKpnbrqk"[k]);
                 }
             }
         }
