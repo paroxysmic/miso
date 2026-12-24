@@ -44,7 +44,7 @@ typedef struct MoveList {
   u16 len; 
 } MoveList;
 MoveList* newMoveList();
-inline void pushMove(MoveList* mlist, u16 move) {
+inline static void pushMove(MoveList* mlist, u16 move) {
     mlist->moves[mlist->len++] = move;
 }
 u16 popMove(MoveList* mlist);

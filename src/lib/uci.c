@@ -19,10 +19,10 @@ void processMoveStr(Board* board, const char* movstr) {
         u64 ti = (token[2] - 'a') + (token[3] - '1') * 8;
         u32 len = 4;
         switch(token[4]) {
-            case 'n': promo = WKNIGHT; len++; break;
-            case 'b': promo = WBISHOP; len++; break;
-            case 'r': promo = WROOK;   len++; break;
-            case 'q': promo = WQUEEN;  len++; break;
+            case 'n': promo = 0; len++; break;
+            case 'b': promo = 1; len++; break;
+            case 'r': promo = 2;   len++; break;
+            case 'q': promo = 3;  len++; break;
         }
         MoveList ml;
         ml.len = 0;

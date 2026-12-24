@@ -6,7 +6,7 @@
 #include "uci.h"
 
 int main(void) {
-    char line[1024];
+    char line[0xffff];
     initRays();
     Board* board = newBoard();
     while(fgets(line, sizeof(line), stdin)) {

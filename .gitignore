@@ -7,4 +7,5 @@ basic-res.txt
 perf-build
 *.pgn
 *.epd
-config.json
+*.json
+*.log

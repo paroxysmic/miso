@@ -20,3 +20,6 @@ u64 getQueenAttacks(u64 posInd, u64 blockers);
 
 void getLegalEnpass(Board* board, MoveList* ml);
 void getLegalMoves(Board* board, MoveList* moves);
+
+void pushPawnMoves(MoveList* ml, u64 attacks, i8 delta, MoveType mtype, KingInfo* info);
+void pushPromos(MoveList* ml, u64 attacks, i8 delta, bool isCapture, KingInfo* info);
