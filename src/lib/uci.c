@@ -21,8 +21,8 @@ void processMoveStr(Board* board, const char* movstr) {
         switch(token[4]) {
             case 'n': promo = 0; len++; break;
             case 'b': promo = 1; len++; break;
-            case 'r': promo = 2;   len++; break;
-            case 'q': promo = 3;  len++; break;
+            case 'r': promo = 2; len++; break;
+            case 'q': promo = 3; len++; break;
         }
         MoveList ml;
         ml.len = 0;

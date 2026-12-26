@@ -25,6 +25,14 @@ test: $(TESTOBJ)
 	$(CC) $(ADDRSAN) $^ $(LDLIBS) -o $@
 perf-build: $(PERFOBJ)
 	$(CC) $^ $(LDLIBS) -o $@
+gauntlet:
+	fastchess \
+	   	-engine cmd=./main name=main   \
+		-engine cmd=stockfish name=SF_1500 option.UCI_LimitStrength=true option.UCI_Elo=1500 \
+		-engine cmd=stockfish name=SF_2000 option.UCI_LimitStrength=true option.UCI_Elo=2000 \
+		-engine cmd=stockfish name=SF_2500 option.UCI_LimitStrength=true option.UCI_Elo=2500 \
+		-each tc=10+0.1 -openings file=openings.epd format=epd order=random \
+		-tournament gauntlet -rounds 20 -repeat   -concurrency 4   -pgnout file=res.pgn
 
 build/main/%.o: src/%.c
 	@mkdir -p $(@D)

@@ -115,8 +115,7 @@ bool isTied(Board* board, i32 rootPly) {
     //material draw
     u64 strongs = board->bb[WPAWN] | board->bb[WROOK] | board->bb[WQUEEN] |
                   board->bb[BPAWN] | board->bb[BROOK] | board->bb[BQUEEN];
-    if(!strongs && (isObviousMaterialDraw(board) || isHeuristicMaterialDraw(board))) 
-        return true;
+    if(!strongs && (isObviousMaterialDraw(board))) return true;
     //50 move draw
     u8 hmc = board->states[board->ply].hmc;
     if(hmc >= 100) return true;

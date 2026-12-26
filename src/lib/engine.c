@@ -169,8 +169,8 @@ i32 valueMove(Board* board, u16 move) {
     return val;
 }
 u16 yankBestMove(Board* board, MoveList* ml, u16 start) {
-    int best = start;
-    for(int i=start+1;i<ml->len;i++) {
+    u16 best = start;
+    for(u16 i=start+1;i<ml->len;i++) {
         if(valueMove(board, ml->moves[i]) > 
             valueMove(board, ml->moves[best])) {
             best = i;
@@ -220,20 +220,16 @@ i32 search(Board* board, u16 depth, i32 alpha, i32 beta) {
     nodesSearched++;
     stopRequested = !(nodesSearched & 0xfff) && (getTimeNs() >= deadline);
     if(stopRequested) return 0;
-    if(isTied(board, rootPly)) return 0;   
+    if(isTied(board, rootPly)) return ((board->ply - rootPly) & 1) ? CONTEMPT : -CONTEMPT;   
     if(depth == 0) return quiesce(board, alpha, beta);
     u64 key = board->hashes[board->ply];
     transpEntry* entry = searchTT + (key & (TT_SIZE - 1));
+    i32 eScore = getScoreTT(entry->score, board->ply);
     if((entry->key == board->hashes[board->ply]) && (entry->depth >= depth)) {
         switch(entry->flag) {
-            case TT_EXACT:
-                return entry->score;
-            case TT_UPPER:
-                if(entry->score <= alpha) return entry->score;
-                break;
-            case TT_LOWER:
-                if(entry->score >= beta) return entry->score;
-                break;
+            case TT_EXACT:                           return eScore;
+            case TT_UPPER: if(eScore <= alpha) return eScore; break;
+            case TT_LOWER: if(eScore >=  beta) return eScore; break;
         }
     }
     i32 originalAlpha = alpha;
@@ -246,8 +242,20 @@ i32 search(Board* board, u16 depth, i32 alpha, i32 beta) {
     }
     i32 best = -ENGINE_INF;
     u16 bestMove = ml.moves[0];
-    for(int i=0;i<ml.len;i++) {
-        yankBestMove(board, &ml, i);
+    bool foundTTMove = false;
+    if(entry->key == key) {
+        u16 ttMove = entry->move;
+        for(int i=0;i<ml.len;i++) {
+            if(ml.moves[i] == ttMove) {
+                ml.moves[i] = ml.moves[0];
+                ml.moves[0] = ttMove;
+                foundTTMove = true;
+                break;
+            }
+        }
+    }
+    for(u32 i=0;i<ml.len;i++) {
+        if(i >= (u32)foundTTMove) yankBestMove(board, &ml, i);
         u16 move = ml.moves[i];
         makeMove(board, move);
         i32 score = -search(board, depth - 1, -beta, -alpha);
@@ -265,8 +273,9 @@ i32 search(Board* board, u16 depth, i32 alpha, i32 beta) {
     if(best >= beta) flag = TT_LOWER;
     entry->depth = depth;
     entry->flag = flag;
-    entry->move = bestMove;
-    entry->score = best;
+    if(flag != TT_UPPER) entry->move = bestMove;
+    else if(entry->key != key) entry->move = 0;
+    entry->score = putScoreTT(best, board->ply);
     entry->key = key;
     return best;
 }

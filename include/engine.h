@@ -1,5 +1,7 @@
 #pragma once
+#define CONTEMPT 0
 #define ENGINE_INF 1000000
+#define MATE_LIM (ENGINE_INF - 1000)
 #include "atkgen.h"
 #include "defs.h"
 #include <time.h>
@@ -7,6 +9,21 @@ extern bool stopRequested;
 extern u64 nodesSearched;
 extern u64 deadline;
 extern u32 rootPly;
+/*
+when we insert values of mate into the TT, they're stored in the form of 
+inf - ply. this means that when we retrieve at different plies, the TT values
+will be incorrect. we then store in absolute ply, and retrieve in M-# form.
+*/
+inline static i32 getScoreTT(i32 score, u32 ply) {
+    if(score >  MATE_LIM) return score + ply;
+    if(score < -MATE_LIM) return score - ply;
+    return score;
+}
+inline static i32 putScoreTT(i32 score, u32 ply) {
+    if(score >  MATE_LIM) return score - ply;
+    if(score < -MATE_LIM) return score + ply;
+    return score;
+}
 i32 valueMove(Board* board, u16 move);
 u16 yankBestMove(Board* board, MoveList* ml, u16 start);
 i32 quiesce(Board* board, i32 alpha, i32 beta);
