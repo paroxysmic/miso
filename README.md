@@ -54,3 +54,13 @@ GitHub Actions tests Linux AMD64 and ARM64 on pull requests, pushes to
 `v1.2.3` or `1.2.3` builds and pushes `ghcr.io/paroxysmic/miso:1.2.3` after
 both tests pass. Forks publish under their own namespace. To allow anonymous
 pulls, the package owner can make the package public after the first release.
+
+The binary reports the release tag in its UCI name. For example, a release
+tagged `v1.2.3` reports `id name Miso v1.2.3`, which lichess-bot shows in
+response to `!name`. Local builds report `Miso dev` by default. To test a
+versioned build locally, use `make main MISO_VERSION=v1.2.3` or run:
+
+```sh
+docker build --build-arg MISO_VERSION=v1.2.3 -t miso:versioned .
+./tests/container.sh miso:versioned v1.2.3
+```

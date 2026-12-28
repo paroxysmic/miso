@@ -4,6 +4,7 @@ WARNINGS := -Wall -Wextra -pedantic
 LDLIBS   := -lm
 ADDRSAN      := -fsanitize=address -fno-omit-frame-pointer
 
+MISO_VERSION ?= dev
 MAINFLAGS := -O2
 TESTFLAGS := -O0 -g $(ADDRSAN)
 PERFFLAGS := -O2 -g 
@@ -33,6 +34,11 @@ gauntlet:
 		-engine cmd=stockfish name=SF_2500 option.UCI_LimitStrength=true option.UCI_Elo=2500 \
 		-each tc=10+0.1 -openings file=openings.epd format=epd order=random \
 		-tournament gauntlet -rounds 20 -repeat   -concurrency 4   -pgnout file=res.pgn
+
+# Recompile the UCI identity when switching versions without a clean build.
+.PHONY: FORCE
+build/main/app/main.o: FORCE
+build/main/app/main.o: override MAINFLAGS += -DMISO_VERSION='"$(MISO_VERSION)"'
 
 build/main/%.o: src/%.c
 	@mkdir -p $(@D)

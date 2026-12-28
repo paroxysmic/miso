@@ -11,7 +11,7 @@ int main(void) {
     Board* board = newBoard();
     while(fgets(line, sizeof(line), stdin)) {
         if(isCommand(line, "uci")) {
-            printf("id name miso\nid author paroxysmic\nuciok\n");
+            printf("id name Miso %s\nid author paroxysmic\nuciok\n", MISO_VERSION);
             fflush(stdout);
         } else if(isCommand(line, "isready")) {
             printf("readyok\n");
