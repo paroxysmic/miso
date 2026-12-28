@@ -4,6 +4,7 @@ WORKDIR /src
 COPY makefile ./
 COPY include/ include/
 COPY src/ src/
+ARG MISO_VERSION=dev
 RUN make main LDLIBS="-static -lm"
 
 FROM busybox:stable-musl@sha256:3c6ae8008e2c2eedd141725c30b20d9c36b026eb796688f88205845ef17aa213

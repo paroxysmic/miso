@@ -2,6 +2,7 @@
 set -eu
 
 image=${1:-miso:local}
+version=${2:-dev}
 bridge=ghcr.io/lichess-bot-devs/lichess-bot:2026.12.11.1-alpine@sha256:982a5e3c6a48f79e7c5506ddc79ed5653cfbd7b00841240696778bead3af06a7
 
 # Exercise the default entrypoint and check move generation independently of search.
@@ -30,11 +31,17 @@ docker run --rm --network none --user "$(id -u):$(id -g)" \
     -v "$engines:/engines" --entrypoint cp "$image" /usr/local/bin/miso /engines/miso
 
 docker run --rm -i --network none --user 65532:65532 \
-    -v "$engines:/engines:ro" --entrypoint python "$bridge" - <<'PY'
+    -v "$engines:/engines:ro" --entrypoint python "$bridge" - "$version" <<'PY'
+import sys
+
 import chess.engine
 
 board = chess.Board()
 with chess.engine.SimpleEngine.popen_uci("/engines/miso", timeout=10) as engine:
+    expected = f"Miso {sys.argv[1]}"
+    if engine.id.get("name") != expected:
+        raise SystemExit(f"Expected {expected!r}, got {engine.id.get('name')!r}")
+    print(f"UCI name: {expected}")
     result = engine.play(board, chess.engine.Limit(depth=1))
     if result.move not in board.legal_moves:
         raise SystemExit(f"Illegal opening move: {result.move}")
